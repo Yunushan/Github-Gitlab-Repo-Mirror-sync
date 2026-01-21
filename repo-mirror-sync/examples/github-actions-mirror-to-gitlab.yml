@@ -1,0 +1,49 @@
+name: Mirror to GitLab
+
+on:
+  push:
+    branches: ["**"]          # change to ["main"] if you only want to mirror main
+  schedule:
+    - cron: "*/30 * * * *"    # optional: every 30 minutes
+  workflow_dispatch:
+    inputs:
+      branches:
+        description: "Branches to sync: * or comma list"
+        required: false
+        default: "*"
+      tags:
+        description: "Sync tags? true/false"
+        required: false
+        default: "true"
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout (to get sync_mirror.py)
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Mirror GitHub -> GitLab
+        env:
+          SYNC_DIRECTION: github_to_gitlab
+
+          # Source: this GitHub repo
+          GITHUB_REPO_URL: https://github.com/${{ github.repository }}.git
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+          # Target: set this repo variable + secret in your GitHub settings
+          GITLAB_REPO_URL: ${{ vars.GITLAB_REPO_URL }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+
+          SYNC_BRANCHES: ${{ github.event.inputs.branches || '*' }}
+          SYNC_TAGS: ${{ github.event.inputs.tags || 'true' }}
+          SYNC_PRUNE: "true"
+          SYNC_ATOMIC: "true"
+
+        run: python3 sync_mirror.py

@@ -1,0 +1,40 @@
+stages: [mirror]
+
+mirror_to_github:
+  stage: mirror
+  image: python:3.12-slim
+
+  before_script:
+    - apt-get update
+    - apt-get install -y --no-install-recommends git ca-certificates
+    - git --version
+    - python3 --version
+
+  variables:
+    SYNC_DIRECTION: "gitlab_to_github"
+
+    # Source: this GitLab project
+    GITLAB_REPO_URL: "https://gitlab.com/${CI_PROJECT_PATH}.git"
+
+    # If the GitLab repo is private, CI_JOB_TOKEN can read it (commonly works)
+    GITLAB_TOKEN: "${CI_JOB_TOKEN}"
+    GITLAB_HTTP_USER: "gitlab-ci-token"
+
+    # Target: your GitHub repo
+    # (set this to the correct URL for your org/repo)
+    GITHUB_REPO_URL: "https://github.com/OWNER/REPO.git"
+
+    # Options:
+    SYNC_BRANCHES: "*"
+    SYNC_TAGS: "true"
+    SYNC_PRUNE: "true"
+    SYNC_ATOMIC: "true"
+
+  script:
+    - python3 sync_mirror.py
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+      when: on_success
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+      when: on_success
