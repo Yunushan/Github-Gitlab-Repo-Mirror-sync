@@ -33,7 +33,7 @@ This is designed for the boring-but-useful job of keeping two Git remotes in loc
 - `sync_mirror.py` — the synchronizer (one-way per run)
 - `examples/github-actions-mirror-to-gitlab.yml` — GitHub Actions template
 - `examples/gitlab-ci-mirror-to-github.yml` — GitLab CI template
-- `LICENSE` — MIT
+- `LICENSE` — 0BSD
 
 ---
 
@@ -184,4 +184,4 @@ Fixes:
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+0BSD — see [`LICENSE`](LICENSE).
